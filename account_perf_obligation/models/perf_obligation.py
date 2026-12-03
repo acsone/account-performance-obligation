@@ -1074,22 +1074,23 @@ class PerfObligation(models.Model):
             )
 
     @api.model
-    def _post_recognition_moves(self, date, obligations=None, companies=None):
-        """Mark eligible draft recognition moves dated on or before *date*
-        for auto-posting, and trigger the auto-post mechanism.
+    def _get_draft_recognition_moves(self, date, obligations=None, companies=None):
+        """Return the draft recognition moves to post.
 
-        :param obligations: if given, restrict to moves with at least one
-            line linked to one of these performance obligations. If not
-            given, all performance obligations are eligible.
-        :param companies: company scope for the recognition journals and
-            the blocking-moves check. Defaults to the companies of
-            *obligations*, or ``self.env.companies`` if *obligations* is
-            also not given.
+        The moves are in a recognition journal, dated on or before *date* and
+        linked to at least one open performance obligation ('done' ones are
+        locked).
+
+        :param obligations: if given, restrict to moves with at least one line
+            linked to one of these obligations. Otherwise every obligation is
+            eligible.
+        :param companies: company scope for the recognition journals. Defaults
+            to the companies of *obligations*, or ``self.env.companies`` if
+            *obligations* is not given either.
         """
         if companies is None:
             companies = obligations.company_id if obligations else self.env.companies
         reco_journals = self._get_recognition_journals_for_companies(companies)
-        # Only open obligations are posted ('done' ones are locked).
         domain = [
             ("journal_id", "in", reco_journals.ids),
             ("state", "=", "draft"),
@@ -1100,12 +1101,44 @@ class PerfObligation(models.Model):
             domain.append(("line_ids.perf_obligation_id", "in", obligations.ids))
         else:
             domain.append(("line_ids.perf_obligation_id", "!=", False))
-        moves = self.env["account.move"].search(domain)
+        return self.env["account.move"].search(domain)
+
+    @api.model
+    def _post_recognition_moves(
+        self, date, obligations=None, companies=None, post_now=False
+    ):
+        """Post the eligible draft recognition moves dated on or before *date*.
+
+        By default the moves are only marked for auto-posting and the auto-post
+        cron is triggered: they are posted shortly after, asynchronously. With
+        *post_now*, they are posted immediately, so the caller can rely on them
+        being posted when the method returns (e.g. before adjusting the
+        off-balance sheet commitments).
+
+        :param obligations: if given, restrict to moves with at least one
+            line linked to one of these performance obligations. If not
+            given, all performance obligations are eligible.
+        :param companies: company scope for the recognition journals and
+            the blocking-moves check. Defaults to the companies of
+            *obligations*, or ``self.env.companies`` if *obligations* is
+            also not given.
+        :param post_now: post the moves immediately instead of scheduling
+            their posting.
+        :return: the eligible ``account.move`` records (possibly empty).
+        """
+        if companies is None:
+            companies = obligations.company_id if obligations else self.env.companies
+        moves = self._get_draft_recognition_moves(date, obligations, companies)
         if moves:
-            involved_obligations = moves.line_ids.perf_obligation_id
-            involved_obligations._check_blocking_draft_moves(date, companies=companies)
-            moves.write({"auto_post": "at_date", "checked": True})
-            self.env.ref("account.ir_cron_auto_post_draft_entry")._trigger()
+            involved = moves.line_ids.perf_obligation_id
+            involved._check_blocking_draft_moves(date, companies=companies)
+            if post_now:
+                moves.write({"checked": True})
+                moves._post(soft=False)
+            else:
+                moves.write({"auto_post": "at_date", "checked": True})
+                self.env.ref("account.ir_cron_auto_post_draft_entry")._trigger()
+        return moves
 
     def action_post_recognition_moves(self, date):
         """UI action: mark eligible draft recognition moves linked to the
