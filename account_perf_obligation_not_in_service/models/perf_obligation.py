@@ -74,7 +74,9 @@ class PerfObligation(models.Model):
                 po._regenerate_schedule()
 
     @api.model
-    def _post_recognition_moves(self, date, obligations=None, companies=None):
+    def _post_recognition_moves(
+        self, date, obligations=None, companies=None, post_now=False
+    ):
         if companies is None:
             companies = obligations.company_id if obligations else self.env.companies
         not_in_service_domain = [
@@ -101,7 +103,10 @@ class PerfObligation(models.Model):
                 lambda po: po.state == "open" and not po.not_in_service
             )
         if not in_service_obligations:
-            return
+            return self.env["account.move"]
         return super()._post_recognition_moves(
-            date, obligations=in_service_obligations, companies=companies
+            date,
+            obligations=in_service_obligations,
+            companies=companies,
+            post_now=post_now,
         )
