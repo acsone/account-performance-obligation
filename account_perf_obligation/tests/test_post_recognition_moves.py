@@ -44,6 +44,20 @@ class TestPostRecognitionMoves(PerfObligationCommon):
             }
         )
 
+    def _create_reopened_obligation(self, total_amount=1000):
+        """Create an obligation whose invoice is posted, then reopen it
+        (the invoice completes the obligation) to keep recognizing."""
+        po = self._create_obligation(perf_type="income", total_amount=total_amount)
+        self._create_and_post_move(
+            self.sale_journal,
+            [
+                (self.receivable_account, total_amount, 0, False),
+                (self.income_account, 0, total_amount, po),
+            ],
+        )
+        po.action_reopen()
+        return po
+
     def test_get_recognition_journals_single_company(self):
         """_get_recognition_journals returns both income and expense
         recognition journals for the company."""
@@ -384,6 +398,117 @@ class TestPostRecognitionMoves(PerfObligationCommon):
     def test_post_all_noop_when_no_draft_moves(self):
         # Should not raise
         self.env["perf.obligation"]._post_all_recognition_moves(fields.Date.today())
+
+    def test_get_draft_recognition_moves(self):
+        """Only draft moves of open obligations, in a recognition journal and
+        dated on or before the date, are returned."""
+        po = self._create_reopened_obligation()
+        early = po._recognize(300, "2026-01-15", "Early")
+        late = po._recognize(600, "2026-02-15", "Late")
+        other_journal = self._create_draft_move_in_journal(
+            self.sale_journal, perf_obligation=po, date="2026-01-15"
+        )
+        moves = self.env["perf.obligation"]._get_draft_recognition_moves(
+            fields.Date.from_string("2026-01-31"), obligations=po
+        )
+        self.assertIn(early, moves)
+        self.assertNotIn(late, moves)
+        self.assertNotIn(other_journal, moves)
+
+    def test_get_draft_recognition_moves_without_obligations(self):
+        """Without obligations, the companies default to the user's companies
+        and every obligation is eligible."""
+        po1 = self._create_reopened_obligation()
+        po2 = self._create_reopened_obligation()
+        move1 = po1._recognize(500, "2026-01-31", "Test 1")
+        move2 = po2._recognize(500, "2026-01-31", "Test 2")
+        moves = self.env["perf.obligation"]._get_draft_recognition_moves(
+            fields.Date.from_string("2026-01-31")
+        )
+        self.assertIn(move1, moves)
+        self.assertIn(move2, moves)
+
+    def test_get_draft_recognition_moves_ignores_done_obligation(self):
+        """Moves of a done (locked) obligation are not eligible."""
+        po = self._create_obligation(perf_type="income", total_amount=1000)
+        move = po._recognize(500, "2026-01-31", "Test")
+        # The base module has no schedule support, so nothing sets the
+        # obligation to done automatically: lock it explicitly.
+        po.write({"state": "done"})
+        self.assertEqual(po.state, "done")
+        self.assertEqual(move.state, "draft")
+        moves = self.env["perf.obligation"]._get_draft_recognition_moves(
+            fields.Date.from_string("2026-01-31"), obligations=po
+        )
+        self.assertFalse(moves)
+
+    def test_post_recognition_moves_default_schedules_posting(self):
+        """By default the moves are marked for auto-posting, not posted at once."""
+        po = self._create_reopened_obligation()
+        move = po._recognize(500, "2026-01-31", "Test")
+        moves = self.env["perf.obligation"]._post_recognition_moves(
+            fields.Date.from_string("2026-01-31"), obligations=po
+        )
+        self.assertEqual(moves, move)
+        self.assertEqual(move.state, "draft")
+        self.assertEqual(move.auto_post, "at_date")
+        self.assertTrue(move.checked)
+        self.env["account.move"]._autopost_draft_entries()
+        self.assertEqual(move.state, "posted")
+
+    def test_post_recognition_moves_post_now(self):
+        """With post_now, the moves are posted before the method returns,
+        without going through the auto-post cron."""
+        po = self._create_reopened_obligation()
+        move = po._recognize(500, "2026-01-31", "Test")
+        moves = self.env["perf.obligation"]._post_recognition_moves(
+            fields.Date.from_string("2026-01-31"), obligations=po, post_now=True
+        )
+        self.assertEqual(moves, move)
+        self.assertEqual(move.state, "posted")
+        self.assertTrue(move.checked)
+        self.assertEqual(move.auto_post, "no")
+
+    def test_post_recognition_moves_post_now_respects_date(self):
+        po = self._create_reopened_obligation()
+        move_early = po._recognize(300, "2026-01-15", "Early")
+        move_late = po._recognize(600, "2026-02-15", "Late")
+        self.env["perf.obligation"]._post_recognition_moves(
+            fields.Date.from_string("2026-01-31"), obligations=po, post_now=True
+        )
+        self.assertEqual(move_early.state, "posted")
+        self.assertEqual(move_late.state, "draft")
+
+    def test_post_recognition_moves_post_now_only_selected_obligations(self):
+        po1 = self._create_reopened_obligation()
+        po2 = self._create_reopened_obligation()
+        move1 = po1._recognize(500, "2026-01-31", "Test 1")
+        move2 = po2._recognize(500, "2026-01-31", "Test 2")
+        self.env["perf.obligation"]._post_recognition_moves(
+            fields.Date.from_string("2026-01-31"), obligations=po1, post_now=True
+        )
+        self.assertEqual(move1.state, "posted")
+        self.assertEqual(move2.state, "draft")
+
+    def test_post_recognition_moves_post_now_checks_blocking_first(self):
+        """The blocking draft moves check also applies with post_now."""
+        po = self._create_reopened_obligation()
+        move = po._recognize(500, "2026-01-31", "Test")
+        self._create_draft_move_in_journal(
+            self.sale_journal, perf_obligation=po, date="2026-01-15"
+        )
+        with self.assertRaisesRegex(UserError, r"Cannot post performance obligation"):
+            self.env["perf.obligation"]._post_recognition_moves(
+                fields.Date.from_string("2026-01-31"), obligations=po, post_now=True
+            )
+        self.assertEqual(move.state, "draft")
+
+    def test_post_recognition_moves_post_now_noop_when_no_draft_moves(self):
+        po = self._create_obligation(perf_type="income", total_amount=1000)
+        moves = self.env["perf.obligation"]._post_recognition_moves(
+            fields.Date.today(), obligations=po, post_now=True
+        )
+        self.assertFalse(moves)
 
     def test_wizard_without_obligations_posts_all(self):
         po = self._create_obligation(perf_type="income", total_amount=1000)
