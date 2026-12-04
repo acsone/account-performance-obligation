@@ -1,0 +1,47 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_perf_obligation_not_in_service
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_perf_obligation_not_in_service
+#. odoo-python
+#: code:addons/account_perf_obligation_not_in_service/models/perf_obligation.py:0
+msgid ""
+"Cannot post recognition entries: the start date of performance obligation(s)"
+" %(obligations)s, which are not in service, would have to be postponed to "
+"%(start)s, which is after their end date. Please review their dates or put "
+"them in service."
+msgstr ""
+
+#. module: account_perf_obligation_not_in_service
+#: model:ir.model.fields,help:account_perf_obligation_not_in_service.field_perf_obligation__not_in_service
+msgid ""
+"Check while the service is not delivered yet. Nothing is recognized for such"
+" an obligation: when recognition entries are posted, its start date is "
+"postponed instead. Uncheck it once the service really starts."
+msgstr ""
+
+#. module: account_perf_obligation_not_in_service
+#: model:ir.model.fields,field_description:account_perf_obligation_not_in_service.field_perf_obligation__not_in_service
+msgid "Not In Service"
+msgstr ""
+
+#. module: account_perf_obligation_not_in_service
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation_not_in_service.perf_obligation_view_search_not_in_service
+msgid "Not in Service"
+msgstr ""
+
+#. module: account_perf_obligation_not_in_service
+#: model:ir.model,name:account_perf_obligation_not_in_service.model_perf_obligation
+msgid "Performance Obligation"
+msgstr ""
