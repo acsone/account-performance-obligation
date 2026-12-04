@@ -14,7 +14,7 @@
                     class="oe_stat_button"
                     icon="fa-balance-scale"
                     invisible="perf_obligation_count == 0"
-                    groups="account.group_account_user"
+                    groups="account.group_account_readonly"
                 >
                     <field
                         name="perf_obligation_count"
@@ -27,7 +27,10 @@
                 expr="//field[@name='order_line']/form//field[@name='product_uom_readonly']"
                 position="after"
             >
-                <field name="perf_obligation_id" groups="account.group_account_user" />
+                <field
+                    name="perf_obligation_id"
+                    groups="account.group_account_readonly"
+                />
             </xpath>
         </field>
     </record>
