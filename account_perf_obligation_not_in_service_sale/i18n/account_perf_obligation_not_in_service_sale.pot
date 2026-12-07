@@ -1,0 +1,39 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_perf_obligation_not_in_service_sale
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_perf_obligation_not_in_service_sale
+#: model:ir.model.fields,field_description:account_perf_obligation_not_in_service_sale.field_product_product__perf_obligation_sale_not_in_service
+#: model:ir.model.fields,field_description:account_perf_obligation_not_in_service_sale.field_product_template__perf_obligation_sale_not_in_service
+msgid "Create as Not in Service"
+msgstr ""
+
+#. module: account_perf_obligation_not_in_service_sale
+#: model:ir.model.fields,help:account_perf_obligation_not_in_service_sale.field_product_product__perf_obligation_sale_not_in_service
+#: model:ir.model.fields,help:account_perf_obligation_not_in_service_sale.field_product_template__perf_obligation_sale_not_in_service
+msgid ""
+"If checked, the performance obligations automatically created from sale "
+"order lines of this product are flagged as not in service. They have to be "
+"put in service when the service really starts."
+msgstr ""
+
+#. module: account_perf_obligation_not_in_service_sale
+#: model:ir.model,name:account_perf_obligation_not_in_service_sale.model_product_template
+msgid "Product"
+msgstr ""
+
+#. module: account_perf_obligation_not_in_service_sale
+#: model:ir.model,name:account_perf_obligation_not_in_service_sale.model_sale_order_line
+msgid "Sales Order Line"
+msgstr ""
