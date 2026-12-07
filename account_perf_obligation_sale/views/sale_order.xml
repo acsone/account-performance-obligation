@@ -14,7 +14,7 @@
                     class="oe_stat_button"
                     icon="fa-balance-scale"
                     invisible="perf_obligation_count == 0"
-                    groups="account.group_account_readonly"
+                    groups="account_perf_obligation.group_perf_obligation_readonly"
                 >
                     <field
                         name="perf_obligation_count"
@@ -29,7 +29,7 @@
             >
                 <field
                     name="perf_obligation_id"
-                    groups="account.group_account_readonly"
+                    groups="account_perf_obligation.group_perf_obligation_readonly"
                 />
             </xpath>
         </field>
