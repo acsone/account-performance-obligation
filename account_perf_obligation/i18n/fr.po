@@ -18,6 +18,12 @@ msgstr ""
 
 #. module: account_perf_obligation
 #. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid "%(count)s draft journal items are linked to it."
+msgstr ""
+
+#. module: account_perf_obligation
+#. odoo-python
 #: code:addons/account_perf_obligation/models/perf_obligation_source_mixin.py:0
 msgid "%(model)s must implement _get_perf_obligation_amount()."
 msgstr "%(model)s doit intégrer _get_perf_obligation_amount()."
@@ -43,6 +49,12 @@ msgstr "... et %(count)s de plus"
 #: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_form
 msgid "<span class=\"o_form_label\">Performance Obligation</span>"
 msgstr "<span class=\"o_form_label\">Obligation de performance</span>"
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid "A performance obligation that is done cannot be deleted."
+msgstr ""
 
 #. module: account_perf_obligation
 #: model:ir.model,name:account_perf_obligation.model_account_account
@@ -106,6 +118,18 @@ msgid "Attachment Count"
 msgstr "Nombre de pièces jointes"
 
 #. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid "Automatically set back to Open: %(reason)s"
+msgstr ""
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid "Automatically set to done: the total amount is recognized and invoiced."
+msgstr ""
+
+#. module: account_perf_obligation
 #: model:ir.model.fields,help:account_perf_obligation.field_res_company__po_expense_credit_bs_account_id
 #: model:ir.model.fields,help:account_perf_obligation.field_res_config_settings__po_expense_credit_bs_account_id
 msgid "Balance sheet account for accrued expense."
@@ -152,6 +176,36 @@ msgstr ""
 "Impossible de supprimer l'obligation de performance « %(name)s » : des "
 "écritures comptables y ont été enregistrées. Envisagez de mettre à jour le "
 "montant de l'obligation de performance à 0 si celle-ci a été annulée."
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/account_move_line.py:0
+msgid ""
+"Cannot have draft entries (%(moves)s) linked to done performance obligation "
+"%(obligations)s. Reopen it first."
+msgstr ""
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/account_move.py:0
+#, fuzzy
+#| msgid ""
+#| "Cannot post performance obligation recognition entries on or before "
+#| "%(date)s: the following draft journal entries are linked to a performance "
+#| "obligation and are not in a recognition journal. Please post or remove "
+#| "them first:\n"
+#| "%(moves)s"
+msgid ""
+"Cannot post %(move)s: performance obligation %(obligation)s is done. There "
+"should not be draft moves linked to a done performance obligation. Please "
+"report the issue."
+msgstr ""
+"Impossible de comptabiliser les écritures de reconnaissance des obligations "
+"de performance à la date %(date)s ou avant : les écritures comptables "
+"brouillon suivantes sont liées à une obligation de performance, mais ne sont "
+"pas dans un journal de reconnaissance. Veuillez d’abord les comptabiliser ou "
+"les supprimer :\n"
+"%(moves)s"
 
 #. module: account_perf_obligation
 #. odoo-python
@@ -281,6 +335,13 @@ msgid "Distribution Analytic Account"
 msgstr "Compte de Distribution Analytique"
 
 #. module: account_perf_obligation
+#: model:ir.model.fields.selection,name:account_perf_obligation.selection__perf_obligation__state__done
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_form
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_search
+msgid "Done"
+msgstr ""
+
+#. module: account_perf_obligation
 #: model:ir.model.fields.selection,name:account_perf_obligation.selection__perf_obligation_schedule_expense__state__draft
 #: model:ir.model.fields.selection,name:account_perf_obligation.selection__perf_obligation_schedule_expense_monthly__state__draft
 #: model:ir.model.fields.selection,name:account_perf_obligation.selection__perf_obligation_schedule_income__state__draft
@@ -332,6 +393,14 @@ msgstr "Reconnaissance de dépense"
 #: model:ir.model.fields,field_description:account_perf_obligation.field_res_company__po_expense_journal_id
 #: model:ir.model.fields,field_description:account_perf_obligation.field_res_config_settings__po_expense_journal_id
 msgid "Expense Recognition Journal"
+msgstr "Journal de reconnaissance de dépense"
+
+#. module: account_perf_obligation
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_schedule_expense_monthly_view_graph
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_schedule_expense_monthly_view_pivot
+#, fuzzy
+#| msgid "Expense Recognition Journal"
+msgid "Expense Recognition Monthly"
 msgstr "Journal de reconnaissance de dépense"
 
 #. module: account_perf_obligation
@@ -419,6 +488,14 @@ msgstr "Reconnaissance de revenus"
 #: model:ir.model.fields,field_description:account_perf_obligation.field_res_company__po_income_journal_id
 #: model:ir.model.fields,field_description:account_perf_obligation.field_res_config_settings__po_income_journal_id
 msgid "Income Recognition Journal"
+msgstr "Journal de reconnaissance de revenus"
+
+#. module: account_perf_obligation
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_schedule_income_monthly_view_graph
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_schedule_income_monthly_view_pivot
+#, fuzzy
+#| msgid "Income Recognition Journal"
+msgid "Income Recognition Monthly"
 msgstr "Journal de reconnaissance de revenus"
 
 #. module: account_perf_obligation
@@ -535,6 +612,21 @@ msgid "Month"
 msgstr "Mois"
 
 #. module: account_perf_obligation
+#: model:ir.actions.act_window,name:account_perf_obligation.action_perf_obligation_expense_monthly_graph
+msgid "Monthly Analysis (Expense)"
+msgstr ""
+
+#. module: account_perf_obligation
+#: model:ir.actions.act_window,name:account_perf_obligation.action_perf_obligation_income_monthly_graph
+msgid "Monthly Analysis (Income)"
+msgstr ""
+
+#. module: account_perf_obligation
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_form
+msgid "Monthly Graph"
+msgstr ""
+
+#. module: account_perf_obligation
 #: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_search
 msgid "Needs Regeneration"
 msgstr "relancement nécessaire"
@@ -577,6 +669,18 @@ msgstr "Nombre de messages nécessitant une action"
 #: model:ir.model.fields,help:account_perf_obligation.field_perf_obligation__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Nombre de messages avec une erreur de livraison"
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid "Only an open obligation can be set to done."
+msgstr ""
+
+#. module: account_perf_obligation
+#: model:ir.model.fields.selection,name:account_perf_obligation.selection__perf_obligation__state__open
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_search
+msgid "Open"
+msgstr ""
 
 #. module: account_perf_obligation
 #: model:ir.model.fields,help:account_perf_obligation.field_perf_obligation__pl_account_id
@@ -627,6 +731,64 @@ msgid "Performance Obligation"
 msgstr "Obligation de Performance"
 
 #. module: account_perf_obligation
+#: model:account.account,name:account_perf_obligation.demo_account_po_expense_accrual_bs
+#, fuzzy
+#| msgid "Performance Obligation Recognition Schedule (Expense)"
+msgid "Performance Obligation - Accrued Expense"
+msgstr "Tableau de reconnaissance des obligations de performance (dépenses)"
+
+#. module: account_perf_obligation
+#: model:account.account,name:account_perf_obligation.demo_account_po_income_accrual_bs
+#, fuzzy
+#| msgid "Performance Obligation Recognition Schedule (Income)"
+msgid "Performance Obligation - Accrued Income"
+msgstr "Tableau de reconnaissance des obligations de performance (revenus)"
+
+#. module: account_perf_obligation
+#: model:account.account,name:account_perf_obligation.demo_account_po_expense_deferral_bs
+#, fuzzy
+#| msgid "Performance Obligation Source Mixin"
+msgid "Performance Obligation - Deferred Expense"
+msgstr "Mixin source des obligations de performance"
+
+#. module: account_perf_obligation
+#: model:account.account,name:account_perf_obligation.demo_account_po_income_deferral_bs
+#, fuzzy
+#| msgid "Performance Obligation Source Mixin"
+msgid "Performance Obligation - Deferred Income"
+msgstr "Mixin source des obligations de performance"
+
+#. module: account_perf_obligation
+#: model:account.journal,name:account_perf_obligation.demo_journal_po_expense
+#, fuzzy
+#| msgid "Post Performance Obligation Recognition Moves"
+msgid "Performance Obligation - Expense Recognition"
+msgstr ""
+"Comptabiliser les écritures de reconnaissance des obligations de performance"
+
+#. module: account_perf_obligation
+#: model:account.journal,name:account_perf_obligation.demo_journal_po_income
+#, fuzzy
+#| msgid "Post Performance Obligation Recognition Moves"
+msgid "Performance Obligation - Income Recognition"
+msgstr ""
+"Comptabiliser les écritures de reconnaissance des obligations de performance"
+
+#. module: account_perf_obligation
+#: model:account.account,name:account_perf_obligation.demo_account_po_expense_pl
+#, fuzzy
+#| msgid "Performance Obligation Recognition Schedule (Expense)"
+msgid "Performance Obligation - Recognized Expense"
+msgstr "Tableau de reconnaissance des obligations de performance (dépenses)"
+
+#. module: account_perf_obligation
+#: model:account.account,name:account_perf_obligation.demo_account_po_income_pl
+#, fuzzy
+#| msgid "Performance Obligation Recognition Schedule (Income)"
+msgid "Performance Obligation - Recognized Income"
+msgstr "Tableau de reconnaissance des obligations de performance (revenus)"
+
+#. module: account_perf_obligation
 #: model:ir.model,name:account_perf_obligation.model_perf_obligation_schedule_expense
 msgid "Performance Obligation Recognition Schedule (Expense)"
 msgstr "Tableau de reconnaissance des obligations de performance (dépenses)"
@@ -661,6 +823,30 @@ msgstr "Mixin source des obligations de performance"
 #: model_terms:ir.ui.view,arch_db:account_perf_obligation.res_config_settings_view_form_perf_obligation
 msgid "Performance Obligations"
 msgstr "Obligations de Performance"
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid ""
+"Performance obligation %(name)s cannot be set to done:\n"
+"%(reasons)s"
+msgstr ""
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid ""
+"Performance obligation %(name)s is done and can no longer be modified. "
+"Reopen it first."
+msgstr ""
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid ""
+"Performance obligation %(name)s is done: its schedule can no longer be "
+"regenerated."
+msgstr ""
 
 #. module: account_perf_obligation
 #. odoo-python
@@ -736,10 +922,15 @@ msgstr "Produit"
 
 #. module: account_perf_obligation
 #: model:ir.model.fields,help:account_perf_obligation.field_perf_obligation__product_id
+#, fuzzy
+#| msgid ""
+#| "Product this performance obligation relates to. Automatically set from "
+#| "the originating sale order line or contract line, and carried over to the "
+#| "journal items of generated recognition entries."
 msgid ""
 "Product this performance obligation relates to. Automatically set from the "
-"originating sale order line or contract line, and carried over to the "
-"journal items of generated recognition entries."
+"originating sale order line or contract line, and carried over to the income "
+"or expense journal item of generated recognition entries."
 msgstr ""
 "Produit auquel cette obligation de performance est liée. Renseigné "
 "automatiquement à partir de la ligne de commande client ou de la ligne de "
@@ -817,6 +1008,11 @@ msgstr "Référence"
 
 #. module: account_perf_obligation
 #: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_form
+msgid "Reopen"
+msgstr ""
+
+#. module: account_perf_obligation
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_form
 msgid "Reporting"
 msgstr "Rapport"
 
@@ -860,10 +1056,18 @@ msgstr ""
 "planifiée."
 
 #. module: account_perf_obligation
+#: model:ir.model.fields,field_description:account_perf_obligation.field_perf_obligation__state
+#, fuzzy
+#| msgid "Status"
+msgid "State"
+msgstr "Statut"
+
+#. module: account_perf_obligation
 #: model:ir.model.fields,field_description:account_perf_obligation.field_perf_obligation_schedule_expense__state
 #: model:ir.model.fields,field_description:account_perf_obligation.field_perf_obligation_schedule_expense_monthly__state
 #: model:ir.model.fields,field_description:account_perf_obligation.field_perf_obligation_schedule_income__state
 #: model:ir.model.fields,field_description:account_perf_obligation.field_perf_obligation_schedule_income_monthly__state
+#: model_terms:ir.ui.view,arch_db:account_perf_obligation.perf_obligation_search
 msgid "Status"
 msgstr "Statut"
 
@@ -906,11 +1110,34 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_perf_obligation/models/perf_obligation.py:0
 msgid ""
+"The invoiced amount (%(invoiced)s) differs from the total amount (%(total)s)."
+msgstr ""
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid ""
 "The partner of performance obligation %(name)s must be a parent contact: "
 "%(partner)s is a child of %(parent)s."
 msgstr ""
 "Le partenaire de l’obligation de performance %(name)s doit être un contact "
 "de premier niveau : %(partner)s est un contact enfant de %(parent)s."
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid ""
+"The recognition schedule is pending regeneration: the remaining recognition "
+"entries are not generated yet."
+msgstr ""
+
+#. module: account_perf_obligation
+#. odoo-python
+#: code:addons/account_perf_obligation/models/perf_obligation.py:0
+msgid ""
+"The recognized amount (%(recognized)s) differs from the total amount "
+"(%(total)s)."
+msgstr ""
 
 #. module: account_perf_obligation
 #: model:ir.model.fields,field_description:account_perf_obligation.field_perf_obligation__total_amount
