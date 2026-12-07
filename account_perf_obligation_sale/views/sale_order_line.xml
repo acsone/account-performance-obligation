@@ -10,7 +10,7 @@
             <field name="product_id" position="after">
                 <field
                     name="perf_obligation_id"
-                    groups="account.group_account_readonly"
+                    groups="account_perf_obligation.group_perf_obligation_readonly"
                 />
             </field>
         </field>
