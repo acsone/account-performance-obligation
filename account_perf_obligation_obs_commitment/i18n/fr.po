@@ -56,8 +56,8 @@ msgstr "Annuler"
 #. odoo-python
 #: code:addons/account_perf_obligation_obs_commitment/models/perf_obligation.py:0
 msgid ""
-"Cannot adjust the off-balance sheet commitment for %(name)s: entry %(move)s,"
-" dated on or before %(date)s, is not posted yet. Post it first."
+"Cannot adjust the off-balance sheet commitment for %(name)s: entry %(move)s, "
+"dated on or before %(date)s, is not posted yet. Post it first."
 msgstr ""
 "Impossible d’ajuster l’engagement hors bilan pour %(name)s : l’écriture "
 "%(move)s, datée du %(date)s ou antérieurement, n’est pas encore "
@@ -77,8 +77,8 @@ msgstr "Paramètres de configuration"
 #: model_terms:ir.ui.view,arch_db:account_perf_obligation_obs_commitment.res_config_settings_view_form_perf_obligation_obs_commitment
 msgid ""
 "Configure the journal and accounts used to record                           "
-"off-balance sheet commitments linked to performance"
-"                           obligations."
+"off-balance sheet commitments linked to "
+"performance                           obligations."
 msgstr ""
 "Configurer le journal et les comptes utilisés pour enregistrer les "
 "engagements hors bilan liés aux obligations de performance."
@@ -174,6 +174,27 @@ msgid "Off-Balance Sheet Adjustments"
 msgstr "Ajustements des engagements hors bilan"
 
 #. module: account_perf_obligation_obs_commitment
+#: model:account.account,name:account_perf_obligation_obs_commitment.demo_account_po_obs_counterpart
+#, fuzzy
+#| msgid "Off-Balance Sheet Commitment Counterpart Account"
+msgid "Off-Balance Sheet Commitment - Counterpart"
+msgstr "Compte de contrepartie des engagements hors bilan"
+
+#. module: account_perf_obligation_obs_commitment
+#: model:account.account,name:account_perf_obligation_obs_commitment.demo_account_po_obs_expense
+#, fuzzy
+#| msgid "Off-Balance Sheet Commitment Expense Account"
+msgid "Off-Balance Sheet Commitment - Expense"
+msgstr "Compte de charges des engagements hors bilan"
+
+#. module: account_perf_obligation_obs_commitment
+#: model:account.account,name:account_perf_obligation_obs_commitment.demo_account_po_obs_income
+#, fuzzy
+#| msgid "Off-Balance Sheet Commitment Income Account"
+msgid "Off-Balance Sheet Commitment - Income"
+msgstr "Compte de produits des engagements hors bilan"
+
+#. module: account_perf_obligation_obs_commitment
 #: model:ir.model.fields,field_description:account_perf_obligation_obs_commitment.field_res_company__po_obs_commitment_counterpart_account_id
 #: model:ir.model.fields,field_description:account_perf_obligation_obs_commitment.field_res_config_settings__po_obs_commitment_counterpart_account_id
 msgid "Off-Balance Sheet Commitment Counterpart Account"
@@ -192,6 +213,7 @@ msgid "Off-Balance Sheet Commitment Income Account"
 msgstr "Compte de produits des engagements hors bilan"
 
 #. module: account_perf_obligation_obs_commitment
+#: model:account.journal,name:account_perf_obligation_obs_commitment.demo_journal_po_obs
 #: model_terms:ir.ui.view,arch_db:account_perf_obligation_obs_commitment.res_config_settings_view_form_perf_obligation_obs_commitment
 msgid "Off-Balance Sheet Commitments"
 msgstr "Engagements hors bilan"
