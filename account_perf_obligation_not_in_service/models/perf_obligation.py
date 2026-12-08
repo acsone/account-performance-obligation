@@ -36,6 +36,10 @@ class PerfObligation(models.Model):
         schedule is regenerated, so the forecast stays as close as possible to
         reality. Obligations starting after *date* are ignored.
 
+        Nothing is due before the new start date: the regenerated schedule only
+        contains the correction of the amounts already recognized (e.g. an invoice
+        issued while not in service). It is posted like any other schedule entry.
+
         The end date is never changed: if the new start date would be after it,
         an error is raised and the user has to review the dates or put the
         obligation in service.
@@ -69,28 +73,6 @@ class PerfObligation(models.Model):
         to_postpone._process_pending_regenerations()
 
     @api.model
-    def _get_draft_recognition_moves(self, date, obligations=None, companies=None):
-        """Never select the recognition moves of obligations not in service.
-
-        This covers the obligations that were just postponed (their schedule can
-        still contain draft entries dated before the new start date, e.g. the
-        deferral of an invoice issued earlier), the ones starting after *date*,
-        and manually created drafts.
-        """
-        moves = super()._get_draft_recognition_moves(
-            date, obligations=obligations, companies=companies
-        )
-        if not moves:
-            return moves
-        not_in_service_moves = self.env["account.move"].search(
-            [
-                ("id", "in", moves.ids),
-                ("line_ids.perf_obligation_id.not_in_service", "=", True),
-            ]
-        )
-        return moves - not_in_service_moves
-
-    @api.model
     def _post_recognition_moves(
         self, date, obligations=None, companies=None, post_now=False
     ):
@@ -107,8 +89,6 @@ class PerfObligation(models.Model):
             )
         # the state and start date conditions are applied by the method itself
         self.search(domain)._postpone_not_in_service_obligations(date)
-        # The moves of obligations not in service are excluded from the posting
-        # by _get_draft_recognition_moves.
         return super()._post_recognition_moves(
             date,
             obligations=obligations,
