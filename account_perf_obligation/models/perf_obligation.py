@@ -1295,14 +1295,14 @@ class PerfObligation(models.Model):
     def action_view_monthly_graph(self):
         self.ensure_one()
         if self.perf_type == "income":
-            action = self.env.ref(
+            action = self.env["ir.actions.actions"]._for_xml_id(
                 "account_perf_obligation.action_perf_obligation_income_monthly_graph"
-            ).read()[0]
+            )
             action["domain"] = [("perf_obligation_id", "=", self.id)]
         else:
-            action = self.env.ref(
+            action = self.env["ir.actions.actions"]._for_xml_id(
                 "account_perf_obligation.action_perf_obligation_expense_monthly_graph"
-            ).read()[0]
+            )
             action["domain"] = [("perf_obligation_id", "=", self.id)]
         return action
 
