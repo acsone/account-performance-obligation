@@ -169,23 +169,41 @@ class TestPostponeNotInService(TransactionCase):
         )
         self.assertEqual(nov_active_move.auto_post, "at_date")
 
-    def test_post_all_skips_drafts_of_obligation_starting_after_the_date(self):
-        """Drafts of a not in service obligation are never posted, even when
-        the obligation itself is not postponed."""
-        po = self._make_po(start_date=date(2026, 12, 15))
-        move = po._recognize(100.0, date(2026, 11, 30), "Nov")
-        self.env["perf.obligation"]._post_all_recognition_moves(date(2026, 11, 30))
-        self.assertEqual(po.start_date, date(2026, 12, 15))
-        self.assertEqual(move.state, "draft")
-        self.assertEqual(move.auto_post, "no")
-
-    def test_post_recognition_moves_returns_only_in_service_moves(self):
+    def test_post_reco_moves_posts_nothing_for_obligation_not_in_service(self):
         po_nis = self._make_po()
-        po_active = self._make_po(not_in_service=False)
-        move_nis = po_nis._recognize(100.0, date(2026, 11, 30), "Nov")
-        move_active = po_active._recognize(100.0, date(2026, 11, 30), "Nov")
+        po_nis._regenerate_schedule()
         moves = self.env["perf.obligation"]._post_recognition_moves(
-            date(2026, 11, 30), obligations=po_nis | po_active
+            date(2026, 11, 30), obligations=po_nis, post_now=True
         )
-        self.assertEqual(moves, move_active)
-        self.assertEqual(move_nis.auto_post, "no")
+        self.assertFalse(moves)
+        self.assertEqual(po_nis.start_date, date(2026, 12, 1))
+
+    def test_post_corrects_amount_recognized_before_the_service_starts(self):
+        """An invoice recognized revenue while the obligation is not in service:
+        the correction brings it back to 0 and is posted."""
+        po = self._make_po()
+        # Revenue recognized by an invoice posted before the posting date
+        po._recognize(100.0, date(2026, 11, 24), "Invoice").action_post()
+
+        moves = self.env["perf.obligation"]._post_recognition_moves(
+            date(2026, 11, 30), obligations=po, post_now=True
+        )
+
+        self.assertEqual(po.start_date, date(2026, 12, 1))
+        self.assertEqual(moves.mapped("state"), ["posted"])
+        self.assertEqual(moves.date, date(2026, 11, 30))
+        self.assertFalse(
+            [
+                d
+                for d in po._get_draft_schedule_moves().mapped("date")
+                if d <= date(2026, 11, 30)
+            ]
+        )
+        pl_lines = self.env["account.move.line"].search(
+            [
+                ("perf_obligation_id", "=", po.id),
+                ("account_id", "=", self.inc_pl.id),
+                ("parent_state", "=", "posted"),
+            ]
+        )
+        self.assertEqual(sum(pl_lines.mapped("balance")), 0.0)
