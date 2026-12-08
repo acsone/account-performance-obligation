@@ -660,6 +660,16 @@ msgid ""
 msgstr ""
 
 #. module: account_perf_obligation
+#: model:res.groups,name:account_perf_obligation.group_perf_obligation_manager
+msgid "Perf Obligation Administrator"
+msgstr ""
+
+#. module: account_perf_obligation
+#: model:res.groups,name:account_perf_obligation.group_perf_obligation_readonly
+msgid "Perf Obligation Reader"
+msgstr ""
+
+#. module: account_perf_obligation
 #: model:ir.model.fields,field_description:account_perf_obligation.field_account_bank_statement_line__perf_obligation_schedule_move
 #: model:ir.model.fields,field_description:account_perf_obligation.field_account_move__perf_obligation_schedule_move
 msgid "Perf Obligation Schedule Move"
