@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Copyright 2026 ACSONE SA/NV.
+    License LGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
+-->
+<odoo>
+    <record id="group_perf_obligation_readonly" model="res.groups">
+        <field name="name">Perf Obligation Reader</field>
+        <field name="category_id" ref="base.module_category_hidden" />
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]" />
+    </record>
+    <record id="group_perf_obligation_manager" model="res.groups">
+        <field name="name">Perf Obligation Administrator</field>
+        <field name="category_id" ref="base.module_category_accounting_accounting" />
+        <field
+            name="implied_ids"
+            eval="[Command.link(ref('account_perf_obligation.group_perf_obligation_readonly'))]"
+        />
+    </record>
+    <record id="account.group_account_readonly" model="res.groups">
+        <field
+            name="implied_ids"
+            eval="[Command.link(ref('account_perf_obligation.group_perf_obligation_readonly'))]"
+        />
+    </record>
+    <record id="account.group_account_manager" model="res.groups">
+        <field
+            name="implied_ids"
+            eval="[Command.link(ref('account_perf_obligation.group_perf_obligation_manager'))]"
+        />
+    </record>
+</odoo>

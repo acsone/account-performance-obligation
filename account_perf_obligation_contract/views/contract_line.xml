@@ -11,7 +11,7 @@
                 <page
                     string="Recognition"
                     name="perf_obligation"
-                    groups="account.group_account_readonly"
+                    groups="account_perf_obligation.group_perf_obligation_readonly"
                 >
                     <group>
                         <field name="perf_obligation_auto_create" />
