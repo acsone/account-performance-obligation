@@ -179,7 +179,9 @@ class TestPostponeNotInService(TransactionCase):
         self.assertEqual(move.state, "draft")
         self.assertEqual(move.auto_post, "no")
 
-    def test_post_recognition_moves_returns_only_in_service_moves(self):
+    def test_post_reco_moves_never_posts_recognition_of_obligation_not_in_service(
+        self,
+    ):
         po_nis = self._make_po()
         po_active = self._make_po(not_in_service=False)
         move_nis = po_nis._recognize(100.0, date(2026, 11, 30), "Nov")
@@ -187,5 +189,37 @@ class TestPostponeNotInService(TransactionCase):
         moves = self.env["perf.obligation"]._post_recognition_moves(
             date(2026, 11, 30), obligations=po_nis | po_active
         )
-        self.assertEqual(moves, move_active)
+        self.assertIn(move_active, moves)
+        self.assertNotIn(move_nis, moves)
+        self.assertEqual(move_nis.state, "draft")
         self.assertEqual(move_nis.auto_post, "no")
+
+    def test_post_corrects_amount_recognized_before_the_service_starts(self):
+        """An invoice recognized revenue while the obligation is not in service:
+        the correction brings it back to 0 and is posted."""
+        po = self._make_po()
+        # Revenue recognized by an invoice posted before the posting date
+        po._recognize(100.0, date(2026, 11, 24), "Invoice").action_post()
+
+        moves = self.env["perf.obligation"]._post_recognition_moves(
+            date(2026, 11, 30), obligations=po, post_now=True
+        )
+
+        self.assertEqual(po.start_date, date(2026, 12, 1))
+        self.assertEqual(moves.mapped("state"), ["posted"])
+        self.assertEqual(moves.date, date(2026, 11, 30))
+        self.assertFalse(
+            [
+                d
+                for d in po._get_draft_schedule_moves().mapped("date")
+                if d <= date(2026, 11, 30)
+            ]
+        )
+        pl_lines = self.env["account.move.line"].search(
+            [
+                ("perf_obligation_id", "=", po.id),
+                ("account_id", "=", self.inc_pl.id),
+                ("parent_state", "=", "posted"),
+            ]
+        )
+        self.assertEqual(sum(pl_lines.mapped("balance")), 0.0)

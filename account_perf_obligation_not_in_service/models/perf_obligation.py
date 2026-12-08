@@ -70,25 +70,31 @@ class PerfObligation(models.Model):
 
     @api.model
     def _get_draft_recognition_moves(self, date, obligations=None, companies=None):
-        """Never select the recognition moves of obligations not in service.
+        """Never select the recognition moves that would recognize revenue for an
+        obligation not in service.
 
-        This covers the obligations that were just postponed (their schedule can
-        still contain draft entries dated before the new start date, e.g. the
-        deferral of an invoice issued earlier), the ones starting after *date*,
-        and manually created drafts.
+        The only exception is the correction of an amount recognized before the
+        start date (e.g. an invoice issued while not in service): it brings the
+        recognized amount back to 0 and must be posted.
         """
         moves = super()._get_draft_recognition_moves(
             date, obligations=obligations, companies=companies
         )
-        if not moves:
-            return moves
-        not_in_service_moves = self.env["account.move"].search(
-            [
-                ("id", "in", moves.ids),
-                ("line_ids.perf_obligation_id.not_in_service", "=", True),
-            ]
-        )
-        return moves - not_in_service_moves
+        return moves.filtered(lambda move: self._is_postable_draft_move(move, date))
+
+    @api.model
+    def _is_postable_draft_move(self, move, date):
+        for obligation in move.line_ids.perf_obligation_id.filtered("not_in_service"):
+            # After the postponement, a schedule move dated before the start date
+            # can only be a correction: nothing is due before the service starts.
+            is_correction = (
+                move.perf_obligation_schedule_move
+                and obligation.start_date
+                and obligation.start_date > date
+            )
+            if not is_correction:
+                return False
+        return True
 
     @api.model
     def _post_recognition_moves(
@@ -108,7 +114,7 @@ class PerfObligation(models.Model):
         # the state and start date conditions are applied by the method itself
         self.search(domain)._postpone_not_in_service_obligations(date)
         # The moves of obligations not in service are excluded from the posting
-        # by _get_draft_recognition_moves.
+        # by _get_draft_recognition_moves except their corrections.
         return super()._post_recognition_moves(
             date,
             obligations=obligations,
