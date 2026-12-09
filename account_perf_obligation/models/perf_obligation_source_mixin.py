@@ -43,3 +43,9 @@ class PerfObligationSourceMixin(models.AbstractModel):
         obligations = self.mapped("perf_obligation_id")
         if obligations:
             obligations._update_amount_from_sources()
+
+    def _get_source_display_name(self):
+        self.ensure_one()
+        if "display_name" in self._fields:
+            return self.display_name
+        return self._description
