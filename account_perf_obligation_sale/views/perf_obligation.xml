@@ -21,6 +21,33 @@
                     />
                 </button>
             </xpath>
+            <xpath
+                expr="//group[@name='reporting_info']/field[@name='partner_id']"
+                position="after"
+            >
+                <field
+                    name="source_sale_order_id"
+                    invisible="not source_sale_order_id"
+                />
+            </xpath>
+        </field>
+    </record>
+    <record id="perf_obligation_tree_view_sale" model="ir.ui.view">
+        <field name="model">perf.obligation</field>
+        <field name="inherit_id" ref="account_perf_obligation.perf_obligation_tree" />
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="source_sale_order_id" optional="hide" />
+            </field>
+        </field>
+    </record>
+    <record id="perf_obligation_search_view_sale" model="ir.ui.view">
+        <field name="model">perf.obligation</field>
+        <field name="inherit_id" ref="account_perf_obligation.perf_obligation_search" />
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="source_sale_order_id" />
+            </field>
         </field>
     </record>
 </odoo>
