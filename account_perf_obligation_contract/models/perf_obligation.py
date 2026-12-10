@@ -17,11 +17,24 @@ class PerfObligation(models.Model):
         compute="_compute_contract_line_count",
         string="# Contract Lines",
     )
+    source_contract_id = fields.Many2one(
+        comodel_name="contract.contract",
+        compute="_compute_source_contract_id",
+        store=True,
+        help="Contract of the contract lines of the performance obligation.",
+    )
 
     @api.depends("contract_line_ids")
     def _compute_contract_line_count(self):
         for rec in self:
             rec.contract_line_count = len(rec.contract_line_ids)
+
+    @api.depends("contract_line_ids.contract_id")
+    def _compute_source_contract_id(self):
+        for rec in self:
+            rec.source_contract_id = rec.with_context(
+                active_test=False
+            ).contract_line_ids.contract_id[:1]
 
     def action_view_contract_lines(self):
         self.ensure_one()

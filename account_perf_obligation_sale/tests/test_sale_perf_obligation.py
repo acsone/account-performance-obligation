@@ -573,3 +573,30 @@ class TestSalePerfObligation(TransactionCase):
         order.with_context(disable_cancel_warning=True).action_cancel()
         line.with_user(self.salesman).unlink()
         self.assertFalse(self.env["perf.obligation"].browse(po_id).exists())
+
+    # ------------------------------------------------------------------
+    # Source Sale
+    # ------------------------------------------------------------------
+
+    def test_source_sale_order(self):
+        order = self._make_order((self.product_at_once, 1, 1000.0))
+        order.action_confirm()
+        po = order.order_line.perf_obligation_id
+        self.assertEqual(po.source_sale_order_id, order)
+
+    def test_source_sale_order_removed_with_line(self):
+        order = self._make_order((self.product_at_once, 1, 1000.0))
+        order.action_confirm()
+        po = order.order_line.perf_obligation_id
+        # Cancel the order so core Odoo allows the line to be unlinked
+        order.with_context(disable_cancel_warning=True).action_cancel()
+        other = self._make_order((self.product_at_once, 1, 500.0))
+        other.order_line.perf_obligation_id = po
+        order.order_line.unlink()
+        self.assertEqual(po.source_sale_order_id, other)
+
+    def test_source_sale_order_manual_obligation(self):
+        po = self.env["perf.obligation"].create(
+            {"perf_type": "income", "total_amount": 100.0}
+        )
+        self.assertFalse(po.source_sale_order_id)

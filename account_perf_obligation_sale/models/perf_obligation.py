@@ -17,11 +17,23 @@ class PerfObligation(models.Model):
         compute="_compute_sale_order_line_count",
         string="# Sale Order Lines",
     )
+    source_sale_order_id = fields.Many2one(
+        comodel_name="sale.order",
+        string="Source Sale Order",
+        compute="_compute_source_sale_order_id",
+        store=True,
+        help="Sale order of the sale order lines of the performance obligation.",
+    )
 
     @api.depends("sale_order_line_ids")
     def _compute_sale_order_line_count(self):
         for rec in self:
             rec.sale_order_line_count = len(rec.sale_order_line_ids)
+
+    @api.depends("sale_order_line_ids.order_id")
+    def _compute_source_sale_order_id(self):
+        for rec in self:
+            rec.source_sale_order_id = rec.sale_order_line_ids.order_id[:1]
 
     def action_view_sale_order_lines(self):
         self.ensure_one()

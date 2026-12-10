@@ -891,3 +891,37 @@ class TestContractPerfObligation(TransactionCase):
         self.assertEqual(po.analytic_distribution, distribution)
         line.analytic_distribution = False
         self.assertFalse(po.analytic_distribution)
+
+    # ------------------------------------------------------------------
+    # Source contract
+    # ------------------------------------------------------------------
+
+    def test_source_contract(self):
+        contract = self._make_single_line_contract()
+        po = contract.contract_line_ids.perf_obligation_id
+        self.assertEqual(po.source_contract_id, contract)
+
+    def test_source_contract_archived(self):
+        """The lines of an archived contract remain the source."""
+        contract = self._make_single_line_contract()
+        po = contract.contract_line_ids.perf_obligation_id
+        contract.active = False
+        self.env.flush_all()
+        po._compute_source_contract_id()
+        self.assertEqual(po.source_contract_id, contract)
+
+    def test_source_contract_removed_with_line(self):
+        contract = self._make_single_line_contract()
+        line = contract.contract_line_ids
+        po = line.perf_obligation_id
+        line.write({"is_canceled": True})
+        other = self._make_single_line_contract()
+        other.contract_line_ids.perf_obligation_id = po
+        line.unlink()
+        self.assertEqual(po.source_contract_id, other)
+
+    def test_source_contract_manual_obligation(self):
+        po = self.env["perf.obligation"].create(
+            {"perf_type": "income", "total_amount": 100.0}
+        )
+        self.assertFalse(po.source_contract_id)
