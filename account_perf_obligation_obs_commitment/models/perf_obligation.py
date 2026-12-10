@@ -68,13 +68,15 @@ class PerfObligation(models.Model):
     def _get_obs_commitment_account_balance(self, date=None):
         """Return the current balance of the commitment account.
 
-        Filters on perf_obligation_id combined with off_balance account type
-        to isolate off-balance commitment entries.
+        Both lines of an adjustment entry are linked to the obligation, so only
+        the commitment account must be summed: summing all the off-balance
+        sheet lines would always give 0.
         """
         self.ensure_one()
+        config = self._get_obs_commitment_config()
         domain = [
             ("perf_obligation_id", "=", self.id),
-            ("account_id.account_type", "=", "off_balance"),
+            ("account_id", "=", config.commitment_account.id),
             ("parent_state", "=", "posted"),
         ]
         if date:
@@ -110,6 +112,7 @@ class PerfObligation(models.Model):
                 "account_id": config.counterpart_account.id,
                 "debit": counterpart_debit,
                 "credit": counterpart_credit,
+                "perf_obligation_id": self.id,
                 "name": description,
             },
         ]
