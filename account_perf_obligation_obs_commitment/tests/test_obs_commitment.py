@@ -211,26 +211,15 @@ class TestObsCommitmentAdjustment(PerfObligationObsCommitmentCommon):
         self.assertEqual(move.ref, po.name)
 
     def test_adjustment_lines_linked_to_obligation(self):
-        """Only the commitment line in the adjustment entry is linked to the
-        obligation, via `perf_obligation_id`. Neither line appears in the
-        recognition schedule because off-balance sheet accounts are excluded
-        from schedule views."""
+        """Both lines of the adjustment entry are linked to the obligation,
+        without cancelling each other in the commitment balance."""
         po = self._create_obligation(perf_type="income", total_amount=1000)
-        self._create_and_post_move(
-            self.reco_journal,
-            [(self.inc_debit_bs, 100, 0, po), (self.inc_pl, 0, 100, po)],
-            date="2026-01-31",
-        )
         move = po._adjust_obs_commitment(date=datetime.date(2026, 1, 31))
-        linked_lines = move.line_ids.filtered(
-            lambda line: line.perf_obligation_id == po
-        )
-        self.assertEqual(
-            len(linked_lines),
-            1,
-            "Exactly the commitment line should be linked to the obligation.",
-        )
-        self.assertEqual(linked_lines.account_id, self.obs_income_account)
+        self.assertEqual(len(move.line_ids), 2)
+        for line in move.line_ids:
+            self.assertEqual(line.perf_obligation_id, po)
+        self.assertAlmostEqual(self._obs_commitment_balance(po), -1000)
+        self.assertIsNone(po._adjust_obs_commitment(date=datetime.date(2026, 1, 31)))
 
     def test_adjustment_after_adjust_returns_none(self):
         """Running _adjust_obs_commitment a second time with no further change
