@@ -705,6 +705,20 @@ msgstr ""
 "contacts de premier niveau peuvent être sélectionnés."
 
 #. module: account_perf_obligation
+#: model:res.groups,name:account_perf_obligation.group_perf_obligation_manager
+#, fuzzy
+#| msgid "Perf Obligation Schedule Move"
+msgid "Perf Obligation Administrator"
+msgstr "Calendrier des obligations de performance"
+
+#. module: account_perf_obligation
+#: model:res.groups,name:account_perf_obligation.group_perf_obligation_readonly
+#, fuzzy
+#| msgid "Perf Obligation Schedule Move"
+msgid "Perf Obligation Reader"
+msgstr "Calendrier des obligations de performance"
+
+#. module: account_perf_obligation
 #: model:ir.model.fields,field_description:account_perf_obligation.field_account_bank_statement_line__perf_obligation_schedule_move
 #: model:ir.model.fields,field_description:account_perf_obligation.field_account_move__perf_obligation_schedule_move
 msgid "Perf Obligation Schedule Move"
