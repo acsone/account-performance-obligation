@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-09-01 13:49+0000\n"
+"PO-Revision-Date: 2026-12-17 18:54+0000\n"
 "Last-Translator: Gregory Menu <gregory.menu@acsone.eu>\n"
 "Language-Team: none\n"
 "Language: fr\n"
@@ -175,24 +175,18 @@ msgstr "Ajustements des engagements hors bilan"
 
 #. module: account_perf_obligation_obs_commitment
 #: model:account.account,name:account_perf_obligation_obs_commitment.demo_account_po_obs_counterpart
-#, fuzzy
-#| msgid "Off-Balance Sheet Commitment Counterpart Account"
 msgid "Off-Balance Sheet Commitment - Counterpart"
-msgstr "Compte de contrepartie des engagements hors bilan"
+msgstr "Engagement hors bilan – Contrepartie"
 
 #. module: account_perf_obligation_obs_commitment
 #: model:account.account,name:account_perf_obligation_obs_commitment.demo_account_po_obs_expense
-#, fuzzy
-#| msgid "Off-Balance Sheet Commitment Expense Account"
 msgid "Off-Balance Sheet Commitment - Expense"
-msgstr "Compte de charges des engagements hors bilan"
+msgstr "Engagement hors bilan – Charges"
 
 #. module: account_perf_obligation_obs_commitment
 #: model:account.account,name:account_perf_obligation_obs_commitment.demo_account_po_obs_income
-#, fuzzy
-#| msgid "Off-Balance Sheet Commitment Income Account"
 msgid "Off-Balance Sheet Commitment - Income"
-msgstr "Compte de produits des engagements hors bilan"
+msgstr "Engagement hors bilan – Revenus"
 
 #. module: account_perf_obligation_obs_commitment
 #: model:ir.model.fields,field_description:account_perf_obligation_obs_commitment.field_res_company__po_obs_commitment_counterpart_account_id
