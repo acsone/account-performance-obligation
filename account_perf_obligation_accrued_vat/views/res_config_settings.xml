@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 ACSONE SA/NV
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record
+        id="res_config_settings_view_form_perf_obligation_accrued_vat"
+        model="ir.ui.view"
+    >
+        <field name="name">
+            res.config.settings.form.perf.obligation.accrued.vat
+        </field>
+        <field name="model">res.config.settings</field>
+        <field
+            name="inherit_id"
+            ref="account_perf_obligation.res_config_settings_view_form_perf_obligation"
+        />
+        <field name="arch" type="xml">
+            <xpath
+                expr="//field[@name='po_income_pl_account_id']/parent::div"
+                position="after"
+            >
+                <div class="row">
+                    <label
+                        for="po_income_accrued_vat_account_id"
+                        class="col-lg-4 o_light_label"
+                        string="Accrual VAT Account"
+                    />
+                    <field
+                        name="po_income_accrued_vat_account_id"
+                        domain="[('reconcile', '=', True), ('deprecated', '=', False)]"
+                    />
+                </div>
+                <div class="row">
+                    <label
+                        for="po_income_accrued_vat_counterpart_account_id"
+                        class="col-lg-4 o_light_label"
+                        string="Accrual VAT Counterpart Account"
+                    />
+                    <field
+                        name="po_income_accrued_vat_counterpart_account_id"
+                        domain="[('reconcile', '=', True), ('deprecated', '=', False)]"
+                    />
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

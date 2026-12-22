@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 ACSONE SA/NV
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo noupdate="1">
+    <!-- Income accrual VAT -->
+    <record id="demo_account_po_income_accrued_vat" model="account.account">
+        <field name="code">445871</field>
+        <field name="name">Performance Obligation - VAT on Accrued Income</field>
+        <field name="account_type">liability_current</field>
+        <field name="reconcile" eval="True" />
+        <field name="company_ids" eval="[Command.link(ref('base.main_company'))]" />
+    </record>
+    <record id="demo_account_po_income_accrued_vat_counterpart" model="account.account">
+        <field name="code">418902</field>
+        <field
+            name="name"
+        >Performance Obligation - VAT on Accrued Income Counterpart</field>
+        <field name="account_type">asset_current</field>
+        <field name="reconcile" eval="True" />
+        <field name="company_ids" eval="[Command.link(ref('base.main_company'))]" />
+    </record>
+
+    <record id="base.main_company" model="res.company">
+        <field
+            name="po_income_accrued_vat_account_id"
+            ref="demo_account_po_income_accrued_vat"
+        />
+        <field
+            name="po_income_accrued_vat_counterpart_account_id"
+            ref="demo_account_po_income_accrued_vat_counterpart"
+        />
+    </record>
+</odoo>
