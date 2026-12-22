@@ -1,6 +1,7 @@
 # Copyright 2026 ACSONE SA/NV
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import datetime
+from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 
@@ -453,3 +454,27 @@ class TestObsCommitmentEndToEnd(PerfObligationObsCommitmentCommon):
         )
         po._adjust_obs_commitment(date=datetime.date(2026, 2, 28))
         self.assertAlmostEqual(self._obs_commitment_balance(po), -400)
+
+    def test_done_waits_for_obs_settlement(self):
+        model = self.env.registry["perf.obligation"]
+        with patch.object(model, "_supports_auto_done", return_value=True):
+            po = self._create_obligation(total_amount=900)
+            po._adjust_obs_commitment(datetime.date(2026, 1, 1))
+            self._create_and_post_move(
+                self.sale_journal,
+                [
+                    (self.receivable_account, 900, 0, False),
+                    (self.income_account, 0, 900, po),
+                ],
+            )
+            self.assertEqual(po.state, "open")
+            po._adjust_obs_commitment(datetime.date(2026, 1, 31))
+            self.assertEqual(po.state, "done")
+
+    def test_obs_lines_do_not_flag_schedule(self):
+        model = self.env.registry["perf.obligation"]
+        with patch.object(model, "_supports_schedule", return_value=True):
+            po = self._create_obligation(total_amount=900)
+            po.schedule_needs_regeneration = False
+            po._adjust_obs_commitment(datetime.date(2026, 1, 1))
+            self.assertFalse(po.schedule_needs_regeneration)

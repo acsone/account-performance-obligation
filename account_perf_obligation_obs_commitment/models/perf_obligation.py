@@ -174,9 +174,19 @@ class PerfObligation(models.Model):
                 )
             )
 
+    def _iter_not_done_reasons(self):
+        yield from super()._iter_not_done_reasons()
+        if self.state != "open":
+            return
+        balance = self._get_obs_commitment_account_balance()
+        if not self.currency_id.is_zero(balance):
+            yield self.env._("The off-balance sheet commitment is not settled.")
+
     def _adjust_obs_commitment(self, date):
         """Create an adjustment journal entry if necessary"""
         self.ensure_one()
+        if self.state == "done":
+            return None
         self._check_no_draft_move_before_date(date)
         precision = self.company_id.currency_id.rounding
         config = self._get_obs_commitment_config()
