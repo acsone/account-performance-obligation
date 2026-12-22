@@ -48,21 +48,25 @@ class AccountMoveLine(models.Model):
                 )
             )
 
+    def _get_obligations_to_mark(self):
+        """Obligations whose recognition may be impacted by these lines."""
+        return self.perf_obligation_id
+
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
-        lines.perf_obligation_id._mark_needs_recognition()
+        lines._get_obligations_to_mark()._mark_needs_recognition()
         return lines
 
     def write(self, vals):
-        before = self.perf_obligation_id
+        before = self._get_obligations_to_mark()
         res = super().write(vals)
-        after = self.perf_obligation_id
+        after = self._get_obligations_to_mark()
         (before | after)._mark_needs_recognition()
         return res
 
     def unlink(self):
-        obligations = self.perf_obligation_id
+        obligations = self._get_obligations_to_mark()
         res = super().unlink()
         obligations._mark_needs_recognition()
         return res
