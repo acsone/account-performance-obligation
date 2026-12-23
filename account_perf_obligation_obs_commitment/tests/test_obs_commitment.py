@@ -1,6 +1,7 @@
 # Copyright 2026 ACSONE SA/NV
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import datetime
+from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 
@@ -453,3 +454,75 @@ class TestObsCommitmentEndToEnd(PerfObligationObsCommitmentCommon):
         )
         po._adjust_obs_commitment(date=datetime.date(2026, 2, 28))
         self.assertAlmostEqual(self._obs_commitment_balance(po), -400)
+
+    def test_done_waits_for_obs_settlement(self):
+        model = self.env.registry["perf.obligation"]
+        with patch.object(model, "_supports_auto_done", return_value=True):
+            po = self._create_obligation(total_amount=900)
+            po._adjust_obs_commitment(datetime.date(2026, 1, 1))
+            self._create_and_post_move(
+                self.sale_journal,
+                [
+                    (self.receivable_account, 900, 0, False),
+                    (self.income_account, 0, 900, po),
+                ],
+            )
+            self.assertEqual(po.state, "open")
+            po._adjust_obs_commitment(datetime.date(2026, 1, 31))
+            self.assertEqual(po.state, "done")
+
+    def test_no_adjustment_on_done_obligation(self):
+        po = self._create_obligation(total_amount=900)
+        po._adjust_obs_commitment(datetime.date(2026, 1, 1))
+        self._create_and_post_move(
+            self.sale_journal,
+            [
+                (self.receivable_account, 900, 0, False),
+                (self.income_account, 0, 900, po),
+            ],
+            date="2026-01-31",
+        )
+        po._adjust_obs_commitment(datetime.date(2026, 2, 28))
+        po.action_done()
+        # At 01/31 the settlement entry (02/28) is not counted yet: without the
+        # guard on done obligations, a new adjustment would be attempted
+        self.assertIsNone(po._adjust_obs_commitment(datetime.date(2026, 1, 31)))
+
+    def test_obs_lines_do_not_flag_schedule(self):
+        # Only enqueue jobs: run inline, the regeneration triggered by the flag
+        # (account_perf_obligation_auto_schedule) would delete the draft
+        # schedule move and reset the flag
+        self.env = self.env(context=dict(self.env.context, queue_job__no_delay=False))
+        po = self._create_obligation(total_amount=900)
+        # A pending draft schedule move makes the obligation flaggable. It is
+        # dated after the adjustment date, so it does not block the adjustment.
+        self.env["account.move"].create(
+            {
+                "journal_id": self.reco_journal.id,
+                "date": "2026-02-28",
+                "perf_obligation_schedule_move": True,
+                "line_ids": [
+                    Command.create(
+                        {
+                            "account_id": self.inc_debit_bs.id,
+                            "debit": 300,
+                            "perf_obligation_id": po.id,
+                        }
+                    ),
+                    Command.create(
+                        {
+                            "account_id": self.inc_pl.id,
+                            "credit": 300,
+                            "perf_obligation_id": po.id,
+                        }
+                    ),
+                ],
+            }
+        )
+        # Make sure the setup is effective, otherwise the test proves nothing
+        po._mark_needs_recognition()
+        self.assertTrue(po.schedule_needs_regeneration)
+        po.schedule_needs_regeneration = False
+        move = po._adjust_obs_commitment(datetime.date(2026, 1, 1))
+        self.assertTrue(move)
+        self.assertFalse(po.schedule_needs_regeneration)
